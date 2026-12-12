@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent Market Scout</title>
+<style>
+:root{color-scheme:dark;--bg:#141619;--side:#1a1d21;--field:#202429;--line:#2b3036;--ink:#e8eaec;--mute:#959da6;--accent:#8fb8d8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:1fr 290px}
+main{display:flex;flex-direction:column;min-height:0}
+header{padding:16px 28px;border-bottom:1px solid var(--line)}
+header b{display:block;font-size:17px}
+header span,small,.mute{color:var(--mute);font-size:14px}
+#feed{flex:1;overflow-y:auto;padding:32px 24px}
+.col{max-width:720px;margin:0 auto}
+h1{font-size:28px;font-weight:600;margin:8vh 0 4px}
+h2{font-size:22px;margin:28px 0 8px}
+h3{font-size:16px;margin:24px 0 6px}
+.example{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:16px 4px}
+.example:first-of-type{border-top:1px solid var(--line);margin-top:28px}
+.example:hover{background:var(--side)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);padding:9px 16px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#10202c;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,textarea{font:inherit;width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+label{display:block;margin:14px 0 4px}
+.you{margin:20px 0 20px auto;background:var(--field);border-radius:14px;padding:10px 16px;width:fit-content;max-width:85%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+ul{padding:0;list-style:none}
+li{padding:10px 0;border-bottom:1px solid var(--line)}
+.error{color:#f0a9a0}
+form#composer{display:flex;gap:8px;max-width:760px;width:100%;margin:0 auto;padding:12px 20px 20px}
+aside{background:var(--side);border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:14px}
+.step{color:var(--mute);border-left:2px solid var(--line);padding:4px 12px}
+.step.done{color:var(--ink)}
+.step.now{color:var(--ink);border-color:var(--accent);font-weight:600}
+aside small{margin-top:auto}
+@media(max-width:760px){body{grid-template-columns:1fr}aside{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><b>Talent Market Scout</b><span>Hiring demand, pay and skills in India</span></header>
+  <div id="feed" aria-live="polite"><div class="col" id="log"></div></div>
+  <form id="composer">
+    <input id="request" maxlength="300" placeholder="Who are you hiring, and where?" aria-label="Hiring request" autocomplete="off">
+    <button class="primary" id="send">Search</button>
+  </form>
+</main>
+<aside>
+  <b>This search</b>
+  <div id="steps"></div>
+  <p class="mute" id="used"></p>
+  <button id="reset" type="button">Start a new search</button>
+  <small>Figures come from Jooble job listings. Listing snippets are short, so treat skill counts as a guide.</small>
+</aside>
+<script>
+const log = document.getElementById("log"), feed = document.getElementById("feed");
+const input = document.getElementById("request"), send = document.getElementById("send");
+const STEPS = ["Understand the request", "Approve the plan", "Search and analyse", "Read the brief"];
+let threadId = null, run = 0;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function add(node) { log.append(node); feed.scrollTop = feed.scrollHeight; return node; }
+function setStep(now) {
+  document.getElementById("steps").replaceChildren(...STEPS.map((name, i) =>
+    el("div", name, "step" + (i < now ? " done" : i === now ? " now" : ""))));
+}
+function lock(on) { input.disabled = send.disabled = on; }
+
+function home() {
+  run++;
+  threadId = null;
+  log.replaceChildren(el("h1", "Who are you trying to hire?"),
+    el("p", "Name a role and an Indian city or state. You’ll check the search plan before anything is fetched.", "mute"));
+  ["Data Analyst, Bangalore", "AI Engineer intern in Jaipur", "Engineer, Karnataka"].forEach(text => {
+    const button = el("button", text, "example");
+    button.type = "button";
+    button.onclick = () => start(text);
+    log.append(button);
+  });
+  document.getElementById("used").textContent = "";
+  input.value = "";
+  lock(false);
+  setStep(0);
+}
+
+async function call(path, body, waiting) {
+  const mine = run;
+  const status = add(el("p", waiting, "mute"));
+  const began = Date.now();
+  const timer = setInterval(() => status.textContent = `${waiting} ${Math.round((Date.now() - began) / 1000)}s`, 1000);
+  try {
+    const response = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const data = await response.json().catch(() => ({}));
+    if (mine !== run) return;
+    if (!response.ok) {
+      const detail = data.detail === "session_expired"
+        ? "Your session expired, so this search can’t continue. Start a new search."
+        : typeof data.detail === "string" ? data.detail : "That request couldn’t be read. Check the text and try again.";
+      add(el("p", detail, "error"));
+      return;
+    }
+    show(data);
+  } catch {
+    if (mine === run) add(el("p", "Can’t reach the server. Check your connection, then start a new search.", "error"));
+  } finally {
+    clearInterval(timer);
+    status.remove();
+  }
+}
+
+function start(text) {
+  if (text.length < 2) return;
+  run++;
+  lock(true);
+  log.replaceChildren(el("p", text, "you"));
+  setStep(0);
+  call("/api/start", {request: text}, "Reading your request…");
+}
+
+function reply(box, body, summary, waiting) {
+  box.querySelectorAll("input,textarea,button").forEach(node => node.disabled = true);
+  add(el("p", summary, "you"));
+  call("/api/resume", {thread_id: threadId, ...body}, waiting);
+}
+
+function field(box, label, value) {
+  const wrap = el("label", label);
+  const control = el("input");
+  control.value = value;
+  control.maxLength = 300;
+  wrap.append(control);
+  box.append(wrap);
+  return control;
+}
+
+function askQuestions(data) {
+  setStep(0);
+  const box = el("form");
+  box.append(el("h3", "A few details first"));
+  const fields = data.questions.map(question => field(box, question, ""));
+  const button = el("button", "Send answers", "primary");
+  box.append(el("div", "", "row"));
+  box.lastChild.append(button);
+  box.onsubmit = event => {
+    event.preventDefault();
+    const answers = fields.map(item => item.value.trim());
+    reply(box, {answers}, answers.filter(Boolean).join(", ") || "No answer", "Reading your answers…");
+  };
+  add(box);
+}
+
+function askPlan(data) {
+  setStep(1);
+  const box = el("form");
+  const titles = data.plan.title_variants.join(", ");
+  box.append(el("h3", "Check the search plan"), el("p", data.plan.rationale, "mute"));
+  if (data.error) box.append(el("p", data.error, "error"));
+  const titleField = field(box, "Job titles, separated by commas", titles);
+  const placeField = field(box, "Location", data.plan.location);
+  const button = el("button", "Approve and search", "primary");
+  const row = el("div", "", "row");
+  row.append(button);
+  box.append(row);
+  const changed = () => titleField.value !== titles || placeField.value !== data.plan.location;
+  box.oninput = () => button.textContent = changed() ? "Search with my changes" : "Approve and search";
+  box.onsubmit = event => {
+    event.preventDefault();
+    const decision = changed()
+      ? {action: "edit", title_variants: titleField.value.split(",").map(t => t.trim()).filter(Boolean), location: placeField.value.trim()}
+      : {action: "approve"};
+    reply(box, {decision}, button.textContent, "Searching listings. This can take a minute or two…");
+  };
+  add(box);
+}
+
+function list(title, lines) {
+  if (!lines.length) return;
+  const items = el("ul");
+  lines.forEach(line => items.append(el("li", line)));
+  add(el("h3", title));
+  add(items);
+}
+
+function download(name, content, type) {
+  const link = el("a");
+  link.href = URL.createObjectURL(new Blob([content], {type}));
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function showBrief(data) {
+  const brief = data.brief, advice = brief.recommendations;
+  add(el("h2", `${brief.role}, ${brief.location}`));
+  add(el("p", brief.summary));
+  add(el("h3", `Hiring outlook: ${brief.hiring_outlook}`));
+  add(el("p", brief.outlook_reason));
+  list("Recommendations", [
+    `Job title: ${advice.suggested_title}`,
+    `Salary: ${advice.salary_band || "Not enough data"}`,
+    `Skills: ${advice.top_skills.join(", ") || "Not enough data"}`]);
+  list("Insights", brief.insights.map(i => `${i.statement} ${i.confidence} confidence, ${i.postings_count} postings.`));
+  list("Run notes", brief.run_notes.notes);
+  const row = add(el("div", "", "row"));
+  [["Download Markdown", "brief.md", data.markdown, "text/markdown"],
+   ["Download JSON", "brief.json", JSON.stringify(brief, null, 2), "application/json"]].forEach(([label, ...file]) => {
+    const button = el("button", label);
+    button.onclick = () => download(...file);
+    row.append(button);
+  });
+  feed.scrollTop = 0;
+}
+
+function show(data) {
+  threadId = data.thread_id;
+  if (data.kind === "clarify") return askQuestions(data);
+  if (data.kind === "approve_plan") return askPlan(data);
+  document.getElementById("used").textContent = `Jooble requests used: ${data.requests_used}`;
+  if (!data.brief) {
+    add(el("p", data.message));
+    list("Run notes", data.notes);
+    return;
+  }
+  setStep(3);
+  showBrief(data);
+}
+
+document.getElementById("composer").onsubmit = event => {
+  event.preventDefault();
+  start(input.value.trim());
+};
+document.getElementById("reset").onclick = home;
+home();
+</script>
+</body>
+</html>
