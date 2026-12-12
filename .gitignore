@@ -10,4 +10,3 @@ fixtures/raw/
 results/
 *.log
 Joveo_Talent_Agent_Assessment.pdf
-pytest.ini

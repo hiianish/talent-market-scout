@@ -1,7 +1,18 @@
 from operator import add
 from typing import Annotated, Literal, TypedDict
 
+from langchain_core.messages import AnyMessage
+from langgraph.graph.message import add_messages
+
+from src.analysis.postings import merge_postings, unique_in_order
+from src.schemas.brief import MarketBrief
 from src.schemas.intake_result import IntakeResult
+from src.schemas.posting import MarketStats, Posting
+from src.schemas.search_plan import SearchPlan
+
+
+def merge_variants(existing, incoming):
+    return unique_in_order(list(existing or []) + list(incoming or []))
 
 
 class ClarificationExchange(TypedDict):
@@ -15,6 +26,26 @@ class ScoutState(TypedDict, total=False):
     intake: IntakeResult
     clarifications: Annotated[list[ClarificationExchange], add]
     clarify_rounds: int
-    status: Literal["intake", "ready_for_search", "rejected", "unsupported"]
+    plan: SearchPlan
+    variants_used: Annotated[list[str], merge_variants]
+    messages: Annotated[list[AnyMessage], add_messages]
+    postings: Annotated[list[Posting], merge_postings]
+    requests_used: int
+    round_requests: int
+    broaden_retries: int
+    api_blocked: bool
+    fetched_count: int
+    relevant_count: int
+    stats: MarketStats
+    brief: MarketBrief
+    status: Literal[
+        "intake",
+        "ready_for_search",
+        "searching",
+        "complete",
+        "rejected",
+        "unsupported",
+        "no_postings",
+    ]
     message: str
     run_notes: Annotated[list[str], add]

@@ -29,3 +29,18 @@ def ready_for_search_node(state):
         "message": "Request understood and ready for the search stage.",
         "run_notes": notes,
     }
+
+
+def no_postings_node(state):
+    if state.get("api_blocked", False):
+        message = "The jobs API refused the request, so no brief could be written. See the run notes."
+    else:
+        message = (
+            "No relevant postings were found, so no brief was written. "
+            "Try a broader job title or a larger location, and check the run notes for API errors."
+        )
+    return {
+        "status": "no_postings",
+        "message": message,
+        "run_notes": ["Stopped without a brief: no relevant postings"],
+    }

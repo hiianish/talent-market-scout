@@ -1,4 +1,11 @@
-from src.config import MAX_CLARIFY_ROUNDS, SUPPORTED_COUNTRY
+from src.config import (
+    MAX_BROADEN_RETRIES,
+    MAX_CLARIFY_ROUNDS,
+    MAX_REQUESTS_PER_ROUND,
+    MAX_REQUESTS_PER_RUN,
+    MIN_RELEVANT_POSTINGS,
+    SUPPORTED_COUNTRY,
+)
 
 
 def route_after_intake(state):
@@ -13,3 +20,31 @@ def route_after_intake(state):
     if state.get("clarify_rounds", 0) >= MAX_CLARIFY_ROUNDS:
         return "proceed"
     return "clarify"
+
+
+def route_after_fetch_agent(state):
+    if getattr(state["messages"][-1], "tool_calls", None):
+        return "execute_tools"
+    return "evaluate"
+
+
+def route_after_tools(state):
+    if (
+        state.get("api_blocked", False)
+        or state.get("round_requests", 0) >= MAX_REQUESTS_PER_ROUND
+        or state.get("requests_used", 0) >= MAX_REQUESTS_PER_RUN
+    ):
+        return "evaluate"
+    return "fetch_agent"
+
+
+def route_after_evaluate(state):
+    relevant = state.get("relevant_count", 0)
+    can_broaden = (
+        state.get("broaden_retries", 0) < MAX_BROADEN_RETRIES
+        and not state.get("api_blocked", False)
+        and state.get("requests_used", 0) < MAX_REQUESTS_PER_RUN
+    )
+    if relevant < MIN_RELEVANT_POSTINGS and can_broaden:
+        return "broaden"
+    return "analyse" if relevant else "no_postings"
