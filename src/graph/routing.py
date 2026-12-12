@@ -1,9 +1,13 @@
+from langgraph.types import Send
+
+from src.analysis.stats import relevant_postings
 from src.config import (
     MAX_BROADEN_RETRIES,
     MAX_CLARIFY_ROUNDS,
     MAX_REQUESTS_PER_ROUND,
     MAX_REQUESTS_PER_RUN,
     MIN_RELEVANT_POSTINGS,
+    SKILL_BATCH_SIZE,
     SUPPORTED_COUNTRY,
 )
 
@@ -20,6 +24,12 @@ def route_after_intake(state):
     if state.get("clarify_rounds", 0) >= MAX_CLARIFY_ROUNDS:
         return "proceed"
     return "clarify"
+
+
+def route_after_plan_approval(state):
+    if state.get("plan_edit_error"):
+        return "approve_plan"
+    return "fetch_agent"
 
 
 def route_after_fetch_agent(state):
@@ -48,3 +58,11 @@ def route_after_evaluate(state):
     if relevant < MIN_RELEVANT_POSTINGS and can_broaden:
         return "broaden"
     return "analyse" if relevant else "no_postings"
+
+
+def route_to_skill_batches(state):
+    relevant = relevant_postings(state.get("postings", []), state.get("variants_used", []))
+    return [
+        Send("extract_skills", {"batch": relevant[start : start + SKILL_BATCH_SIZE]})
+        for start in range(0, len(relevant), SKILL_BATCH_SIZE)
+    ]

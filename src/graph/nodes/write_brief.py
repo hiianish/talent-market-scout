@@ -21,6 +21,8 @@ def make_write_brief_node(llm):
             "broaden_retries": state.get("broaden_retries", 0),
             "assumptions": intake.assumptions,
             "stats": state["stats"],
+            "salary": state.get("salary"),
+            "top_skills": (state.get("skills") or {}).get("top", []),
         }
         draft = structured.invoke(
             [

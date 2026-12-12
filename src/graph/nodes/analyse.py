@@ -1,6 +1,11 @@
-from src.analysis.stats import compute_stats
+from src.analysis.salary import summarise_salaries
+from src.analysis.stats import compute_stats, relevant_postings
 
 
 def analyse_node(state):
-    stats = compute_stats(state.get("postings", []), state.get("variants_used", []))
-    return {"stats": stats}
+    postings = state.get("postings", [])
+    variants = state.get("variants_used", [])
+    return {
+        "stats": compute_stats(postings, variants),
+        "salary": summarise_salaries(relevant_postings(postings, variants)),
+    }

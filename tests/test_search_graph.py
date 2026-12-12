@@ -8,10 +8,14 @@ from src.config import (
     MAX_REQUESTS_PER_RUN,
     RECURSION_LIMIT,
 )
-from src.graph.builder import build_graph
+from src.graph.builder import build_graph as build_full_graph
 from src.schemas.brief import MarketBrief
 from src.schemas.search_plan import SearchPlan
 from tests.fakes import FakeClient, FakeLLM, intake, jobs, quota_error, use_client
+
+
+def build_graph(llm):
+    return build_full_graph(llm, require_plan_approval=False)
 
 
 def new_config():

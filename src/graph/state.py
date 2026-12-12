@@ -1,5 +1,5 @@
 from operator import add
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, Optional, TypedDict
 
 from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
@@ -27,6 +27,8 @@ class ScoutState(TypedDict, total=False):
     clarifications: Annotated[list[ClarificationExchange], add]
     clarify_rounds: int
     plan: SearchPlan
+    plan_approval_attempts: int
+    plan_edit_error: Optional[str]
     variants_used: Annotated[list[str], merge_variants]
     messages: Annotated[list[AnyMessage], add_messages]
     postings: Annotated[list[Posting], merge_postings]
@@ -37,6 +39,10 @@ class ScoutState(TypedDict, total=False):
     fetched_count: int
     relevant_count: int
     stats: MarketStats
+    salary: dict
+    skill_mentions: Annotated[list[dict], add]
+    failed_batches: Annotated[int, add]
+    skills: dict
     brief: MarketBrief
     status: Literal[
         "intake",

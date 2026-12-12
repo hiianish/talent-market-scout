@@ -5,15 +5,35 @@ from datetime import datetime
 from langgraph.types import Command
 
 from src.brief.render import render_markdown
-from src.config import RECURSION_LIMIT, ROOT
+from src.config import MAX_PARALLEL_BATCHES, RECURSION_LIMIT, ROOT
 from src.graph.builder import build_graph
-from src.llm import get_chat_model
+from src.llm import get_resilient_model
 
 RESULTS_DIR = ROOT / "results"
 
 
 def ask_questions(questions):
     return [input(f"{question}\n> ").strip() for question in questions]
+
+
+def ask_plan_decision(payload):
+    plan = payload["plan"]
+    print("\nProposed search plan:")
+    print(f"  Titles: {', '.join(plan['title_variants'])}")
+    print(f"  Location: {plan['location']}")
+    print(f"  Why: {plan['rationale']}")
+    if payload.get("error"):
+        print(f"  Problem with your last edit: {payload['error']}")
+    if input("Press Enter to approve, or type e to edit: ").strip().lower() != "e":
+        return {"action": "approve"}
+    decision = {"action": "edit"}
+    titles = input("Job titles, comma separated (Enter keeps them): ").strip()
+    location = input("Location (Enter keeps it): ").strip()
+    if titles:
+        decision["title_variants"] = [item.strip() for item in titles.split(",") if item.strip()]
+    if location:
+        decision["location"] = location
+    return decision
 
 
 def save_brief(brief):
@@ -26,14 +46,22 @@ def save_brief(brief):
 
 
 def main():
-    graph = build_graph(get_chat_model())
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}, "recursion_limit": RECURSION_LIMIT}
+    graph = build_graph(get_resilient_model())
+    config = {
+        "configurable": {"thread_id": str(uuid.uuid4())},
+        "recursion_limit": RECURSION_LIMIT,
+        "max_concurrency": MAX_PARALLEL_BATCHES,
+    }
     request = input("Hiring request: ").strip()
     result = graph.invoke({"raw_request": request}, config)
     while "__interrupt__" in result:
         payload = result["__interrupt__"][0].value
-        print(f"\nThe agent needs a few details (round {payload['round']}):")
-        result = graph.invoke(Command(resume=ask_questions(payload["questions"])), config)
+        if payload["type"] == "approve_plan":
+            resume = ask_plan_decision(payload)
+        else:
+            print(f"\nThe agent needs a few details (round {payload['round']}):")
+            resume = ask_questions(payload["questions"])
+        result = graph.invoke(Command(resume=resume), config)
     print(f"\nstatus: {result['status']}")
     print(f"message: {result['message']}")
     if "brief" in result:

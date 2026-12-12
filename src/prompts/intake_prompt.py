@@ -4,7 +4,7 @@ The agent builds job-market briefs from live job postings. It currently covers {
 
 You receive a hiring request in free text, optionally followed by clarifying questions and the user's answers. Extract:
 - role: the specific job title being hired for
-- location: the place to search, in its common English spelling. Correct obvious misspellings yourself, for example Benglore becomes Bengaluru, and record each correction in assumptions
+- location: the place to search, in its common English spelling. Correct obvious misspellings yourself, for example Benglore becomes Bengaluru, and record each correction in assumptions. A change of capitalisation alone is not a correction
 - country: the English name of the country of that place, or null if it cannot be determined
 - seniority, work_mode (remote, hybrid or on-site) and details: only if the user stated them, otherwise null
 

@@ -4,13 +4,17 @@ import pytest
 from langgraph.types import Command
 
 from src.config import MAX_CLARIFY_ROUNDS, RECURSION_LIMIT
-from src.graph.builder import build_graph
+from src.graph.builder import build_graph as build_full_graph
 from tests.fakes import FakeClient, FakeLLM, intake, jobs, use_client
 
 
 @pytest.fixture(autouse=True)
 def fake_jobs(monkeypatch):
     use_client(monkeypatch, FakeClient([jobs(40)]))
+
+
+def build_graph(llm):
+    return build_full_graph(llm, require_plan_approval=False)
 
 
 def unclear(questions):

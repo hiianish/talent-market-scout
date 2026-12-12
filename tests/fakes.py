@@ -3,6 +3,7 @@ from langchain_core.messages import AIMessage
 from src.schemas.brief import BriefDraft
 from src.schemas.intake_result import IntakeResult
 from src.schemas.search_plan import SearchPlan
+from src.schemas.skills import PostingSkills, SkillBatch
 from src.tools import jooble_tool
 from src.tools.jooble_client import JoobleError
 
@@ -76,6 +77,7 @@ class FakeLLM:
             IntakeResult: list(intakes),
             SearchPlan: [search_plan(location) for location in locations],
             BriefDraft: [draft],
+            SkillBatch: [SkillBatch(postings=[PostingSkills(ref=0, skills=["Analyst", "Cobol"])])] * 20,
         }
         self.tool_model = FakeToolModel(always_call)
 

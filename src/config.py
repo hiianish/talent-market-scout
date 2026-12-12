@@ -24,16 +24,30 @@ MAX_REQUESTS_PER_ROUND = 3
 MAX_REQUESTS_PER_RUN = 8
 MAX_PLAN_VARIANTS = 6
 MAX_TOTAL_VARIANTS = 10
+MAX_PLAN_EDIT_ATTEMPTS = 2
+MAX_VARIANT_CHARS = 80
+MAX_LOCATION_CHARS = 60
 RECURSION_LIMIT = 80
 
 CONFIDENCE_HIGH_MIN_POSTINGS = 50
 CONFIDENCE_MEDIUM_MIN_POSTINGS = 20
+SALARY_HIGH_MIN_POSTINGS = 20
+SALARY_MEDIUM_MIN_POSTINGS = 8
+SALARY_MIN_FOR_BAND = 3
+SALARY_MIN_ANNUAL = 60_000
+SALARY_MAX_ANNUAL = 20_000_000
+
+SKILL_BATCH_SIZE = 40
+MAX_PARALLEL_BATCHES = 4
+TOP_SKILLS = 8
+LLM_ATTEMPTS = 2
 
 
 @dataclass(frozen=True)
 class Settings:
     openai_api_key: str
     primary_model: str
+    fallback_model: str
     jooble_api_key: str
     jooble_base_url: str
 
@@ -43,6 +57,7 @@ def get_settings():
     return Settings(
         openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
         primary_model=os.getenv("OPENAI_MODEL_PRIMARY", "gpt-5.4-mini").strip(),
+        fallback_model=os.getenv("OPENAI_MODEL_FALLBACK", "gpt-5.4").strip(),
         jooble_api_key=os.getenv("JOOBLE_API_KEY_IN", "").strip(),
         jooble_base_url=os.getenv("JOOBLE_BASE_URL_IN", "https://in.jooble.org/api").strip(),
     )

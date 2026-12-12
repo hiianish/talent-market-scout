@@ -3,7 +3,12 @@ from datetime import date
 from statistics import median
 
 from src.analysis.postings import is_relevant
-from src.config import CONFIDENCE_HIGH_MIN_POSTINGS, CONFIDENCE_MEDIUM_MIN_POSTINGS
+from src.config import (
+    CONFIDENCE_HIGH_MIN_POSTINGS,
+    CONFIDENCE_MEDIUM_MIN_POSTINGS,
+    SALARY_HIGH_MIN_POSTINGS,
+    SALARY_MEDIUM_MIN_POSTINGS,
+)
 from src.schemas.brief import Insight
 
 TOP_N = 5
@@ -55,7 +60,41 @@ def confidence_for(posting_count):
     return "Low"
 
 
-def build_insights(stats):
+def salary_confidence(salary):
+    if salary["used"] >= SALARY_HIGH_MIN_POSTINGS:
+        level = "High"
+    elif salary["used"] >= SALARY_MEDIUM_MIN_POSTINGS:
+        level = "Medium"
+    else:
+        level = "Low"
+    if salary["assumed_period"]:
+        level = {"High": "Medium"}.get(level, "Low")
+    return level
+
+
+def salary_insight(salary):
+    if salary["band"]:
+        statement = f"Middle range of stated pay: {salary['band']}."
+    else:
+        statement = f"Only {salary['used']} usable salaries were found, too few to give a salary band."
+    return Insight(
+        statement=statement,
+        confidence=salary_confidence(salary),
+        postings_count=salary["used"],
+    )
+
+
+def skills_insight(skills):
+    names = ", ".join(f"{item['name']} ({item['postings']})" for item in skills["top"][:5])
+    confidence = confidence_for(skills["top"][0]["postings"])
+    return Insight(
+        statement=f"Most mentioned skills in listing snippets: {names}.",
+        confidence="Medium" if confidence == "High" else confidence,
+        postings_count=skills["postings_with_skills"],
+    )
+
+
+def build_insights(stats, salary=None, skills=None):
     relevant = stats["relevant_postings"]
     if not relevant:
         return []
@@ -103,4 +142,8 @@ def build_insights(stats):
             postings_count=relevant,
         )
     )
+    if salary:
+        insights.append(salary_insight(salary))
+    if skills and skills["top"]:
+        insights.append(skills_insight(skills))
     return insights

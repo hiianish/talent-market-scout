@@ -4,7 +4,6 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from src.analysis.postings import unique_in_order
 from src.config import MAX_PLAN_VARIANTS
-from src.graph.nodes.search_message import build_search_message
 from src.prompts.search_prompts import PLAN_SYSTEM_PROMPT
 from src.schemas.search_plan import SearchPlan
 
@@ -31,10 +30,6 @@ def make_plan_node(llm):
         plan = plan.model_copy(update={"title_variants": variants})
         return {
             "plan": plan,
-            "variants_used": variants,
-            "messages": [build_search_message(plan)],
-            "round_requests": 0,
-            "status": "searching",
             "run_notes": [f"Search plan: {', '.join(variants)} in {plan.location}"],
         }
 
