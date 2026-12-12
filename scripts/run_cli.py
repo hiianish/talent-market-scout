@@ -7,6 +7,7 @@ from langgraph.types import Command
 from src.brief.render import render_markdown
 from src.config import MAX_PARALLEL_BATCHES, RECURSION_LIMIT, ROOT
 from src.graph.builder import build_graph
+from src.guards.grounding_judge import build_grounding_judge
 from src.llm import get_resilient_model
 
 RESULTS_DIR = ROOT / "results"
@@ -46,7 +47,7 @@ def save_brief(brief):
 
 
 def main():
-    graph = build_graph(get_resilient_model())
+    graph = build_graph(get_resilient_model(), guard_judge=build_grounding_judge())
     config = {
         "configurable": {"thread_id": str(uuid.uuid4())},
         "recursion_limit": RECURSION_LIMIT,

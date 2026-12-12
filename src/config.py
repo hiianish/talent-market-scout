@@ -41,6 +41,7 @@ SKILL_BATCH_SIZE = 40
 MAX_PARALLEL_BATCHES = 4
 TOP_SKILLS = 8
 LLM_ATTEMPTS = 2
+GUARD_MAX_REGENERATIONS = 1
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,7 @@ class Settings:
     openai_api_key: str
     primary_model: str
     fallback_model: str
+    guard_model: str
     jooble_api_key: str
     jooble_base_url: str
 
@@ -58,6 +60,7 @@ def get_settings():
         openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
         primary_model=os.getenv("OPENAI_MODEL_PRIMARY", "gpt-5.4-mini").strip(),
         fallback_model=os.getenv("OPENAI_MODEL_FALLBACK", "gpt-5.4").strip(),
+        guard_model=os.getenv("OPENAI_MODEL_GUARD", "gpt-4o-mini").strip(),
         jooble_api_key=os.getenv("JOOBLE_API_KEY_IN", "").strip(),
         jooble_base_url=os.getenv("JOOBLE_BASE_URL_IN", "https://in.jooble.org/api").strip(),
     )

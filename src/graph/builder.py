@@ -45,7 +45,7 @@ def build_checkpointer():
     return MemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=CHECKPOINT_TYPES))
 
 
-def build_graph(llm, checkpointer=None, require_plan_approval=True):
+def build_graph(llm, checkpointer=None, require_plan_approval=True, guard_judge=None):
     graph = StateGraph(ScoutState)
     graph.add_node("intake", make_intake_node(llm))
     graph.add_node("clarify", clarify_node)
@@ -63,7 +63,7 @@ def build_graph(llm, checkpointer=None, require_plan_approval=True):
     graph.add_node("analyse", analyse_node)
     graph.add_node("extract_skills", make_extract_skills_node(llm))
     graph.add_node("merge_skills", merge_skills_node)
-    graph.add_node("write_brief", make_write_brief_node(llm))
+    graph.add_node("write_brief", make_write_brief_node(llm, guard_judge))
     graph.add_node("no_postings", no_postings_node)
 
     graph.add_edge(START, "intake")

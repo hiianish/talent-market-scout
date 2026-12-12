@@ -10,6 +10,10 @@ def get_chat_model(model_name=None):
     return ChatOpenAI(model=model_name or settings.primary_model, api_key=settings.openai_api_key)
 
 
+def get_guard_model():
+    return get_chat_model(get_settings().guard_model)
+
+
 class ResilientModel:
     def __init__(self, primary, fallback=None):
         self.primary = primary
