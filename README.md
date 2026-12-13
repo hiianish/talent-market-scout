@@ -191,12 +191,6 @@ tests/        offline tests
 
 - **India only.** Other countries get a clear “unsupported” message.
 - **One source.** Figures describe Jooble listings, not the whole job market.
-- **Short snippets.** Jooble returns listing previews, so skill counts are incomplete.
-- **Thin pay data.** Few listings state pay, so salary insights are often Low confidence.
-- **Dates.** Jooble gives the last update date, not the posting date, and postings with no date are kept.
-- **Outlook is a judgement.** It rests on demand signals only, with no data on how many candidates are available.
 - **Title matching is strict.** A relevant job with an unusual title is missed.
 - **No currency conversion.** Pay is always shown in rupees; asking for another currency only adds a note.
 - **Sessions are in memory.** Restarting the server or refreshing the page loses a paused search.
-- **No separate input guard.** Non-hiring requests are rejected at intake, and results are constrained by structured output.
-- **Speed.** Occasional slow model responses can stretch a run well past its usual time.
