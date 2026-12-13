@@ -1,0 +1,74 @@
+{
+  "role": "AI engineer",
+  "location": "Jaipur (search widened to Rajasthan)",
+  "summary": "The market for AI engineer roles around Jaipur/Rajasthan shows moderate activity, with 37 relevant postings from 27 employers. Most postings are recent: 35 were updated within 30 days and 13 within 7 days, suggesting ongoing demand. The search was broadened from Jaipur to Rajasthan to capture enough relevant postings.",
+  "insights": [
+    {
+      "statement": "37 relevant postings were found, from 27 distinct employers.",
+      "confidence": "Medium",
+      "postings_count": 37
+    },
+    {
+      "statement": "Top hiring employers by number of postings: EPAM (4), Electroglobal (3), SignalFire (3).",
+      "confidence": "Medium",
+      "postings_count": 37
+    },
+    {
+      "statement": "35 of 37 relevant postings were updated in the last 30 days (median 10 days ago). The date is the last update, not the original posting date.",
+      "confidence": "Medium",
+      "postings_count": 37
+    },
+    {
+      "statement": "4 of 37 relevant postings (11%) state pay in the listing.",
+      "confidence": "Medium",
+      "postings_count": 37
+    },
+    {
+      "statement": "Middle range of stated pay: Rs 4.5 - 21.2 lakhs p.a. (median 12.5, from 4 postings).",
+      "confidence": "Low",
+      "postings_count": 4
+    },
+    {
+      "statement": "Most mentioned skills in listing snippets: Machine Learning (7), AI (4), Generative AI (4), Amazon Web Services (AWS) (3), Python (3).",
+      "confidence": "Low",
+      "postings_count": 34
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "AI Engineer",
+    "salary_band": "Rs 4.5 - 21.2 lakhs p.a. (median 12.5, from 4 postings)",
+    "top_skills": [
+      "Machine Learning",
+      "AI",
+      "Generative AI",
+      "Amazon Web Services (AWS)",
+      "Python",
+      "AI/ML",
+      "AI-native",
+      "AI-native practices"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "This outlook rests on demand signals from postings only: 37 relevant postings across 27 employers indicate multiple employers are chasing the same profile.",
+  "run_notes": {
+    "clarifications": [
+      {
+        "question": "Which kind of engineer?",
+        "answer": "ai engineer"
+      },
+      {
+        "question": "What city or state should I search in?",
+        "answer": "jaipur"
+      }
+    ],
+    "postings_analysed": 37,
+    "assumptions": [],
+    "notes": [
+      "Listings last updated more than 60 days ago are left out. 10 were left out in this search.",
+      "Too few matching jobs were found at first, so the search was widened.",
+      "The figures include jobs from Rajasthan, not only Jaipur.",
+      "Pay figures use 4 of 4 listings that stated pay.",
+      "Skill counts come from short listing previews, not full job descriptions."
+    ]
+  }
+}
