@@ -161,20 +161,26 @@ function askPlan(data) {
   setStep(1);
   const box = el("form");
   const titles = data.plan.title_variants.join(", ");
+  const maxAge = String(data.plan.max_age_days);
   box.append(el("h3", "Check the search plan"), el("p", data.plan.rationale, "mute"));
   if (data.error) box.append(el("p", data.error, "error"));
   const titleField = field(box, "Job titles, separated by commas", titles);
   const placeField = field(box, "Location", data.plan.location);
+  const daysField = field(box, "Only jobs updated in the last N days", maxAge);
+  daysField.type = "number";
+  daysField.min = "1";
+  daysField.max = "3650";
+  daysField.required = true;
   const button = el("button", "Approve and search", "primary");
   const row = el("div", "", "row");
   row.append(button);
   box.append(row);
-  const changed = () => titleField.value !== titles || placeField.value !== data.plan.location;
+  const changed = () => titleField.value !== titles || placeField.value !== data.plan.location || daysField.value.trim() !== maxAge;
   box.oninput = () => button.textContent = changed() ? "Search with my changes" : "Approve and search";
   box.onsubmit = event => {
     event.preventDefault();
     const decision = changed()
-      ? {action: "edit", title_variants: titleField.value.split(",").map(t => t.trim()).filter(Boolean), location: placeField.value.trim()}
+      ? {action: "edit", title_variants: titleField.value.split(",").map(t => t.trim()).filter(Boolean), location: placeField.value.trim(), max_age_days: Number(daysField.value)}
       : {action: "approve"};
     reply(box, {decision}, button.textContent, "Searching listings. This can take a minute or two…");
   };

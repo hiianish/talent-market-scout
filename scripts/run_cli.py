@@ -23,6 +23,7 @@ def ask_plan_decision(payload):
     print("\nProposed search plan:")
     print(f"  Titles: {', '.join(plan['title_variants'])}")
     print(f"  Location: {plan['location']}")
+    print(f"  Only jobs updated in the last {plan['max_age_days']} days")
     print(f"  Why: {plan['rationale']}")
     if payload.get("error"):
         print(f"  Problem with your last edit: {payload['error']}")
@@ -31,10 +32,13 @@ def ask_plan_decision(payload):
     decision = {"action": "edit"}
     titles = input("Job titles, comma separated (Enter keeps them): ").strip()
     location = input("Location (Enter keeps it): ").strip()
+    days = input("Only jobs updated in the last how many days? (Enter keeps it): ").strip()
     if titles:
         decision["title_variants"] = [item.strip() for item in titles.split(",") if item.strip()]
     if location:
         decision["location"] = location
+    if days:
+        decision["max_age_days"] = days
     return decision
 
 

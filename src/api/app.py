@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from src.api.limits import LimitReached, RunLimits
 from src.brief.notes import user_notes
 from src.brief.render import render_markdown
-from src.config import MAX_PARALLEL_BATCHES, RECURSION_LIMIT, ROOT
+from src.config import MAX_AGE_LIMIT_DAYS, MAX_PARALLEL_BATCHES, RECURSION_LIMIT, ROOT
 from src.graph.builder import build_graph
 from src.guards.grounding_judge import build_grounding_judge
 from src.llm import get_resilient_model
@@ -29,6 +29,7 @@ class PlanDecision(BaseModel):
     action: Literal["approve", "edit"]
     title_variants: list[str] | None = Field(default=None, max_length=10)
     location: str | None = Field(default=None, max_length=100)
+    max_age_days: int | None = Field(default=None, ge=1, le=MAX_AGE_LIMIT_DAYS)
 
 
 class ResumeBody(BaseModel):

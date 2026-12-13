@@ -28,7 +28,12 @@ def make_broaden_node(llm):
             ]
         )
         variants = unique_in_order(list(previous.title_variants) + list(revised.title_variants))
-        revised = revised.model_copy(update={"title_variants": variants[:MAX_TOTAL_VARIANTS]})
+        revised = revised.model_copy(
+            update={
+                "title_variants": variants[:MAX_TOTAL_VARIANTS],
+                "max_age_days": previous.max_age_days,
+            }
+        )
         return {
             "plan": revised,
             "variants_used": revised.title_variants,

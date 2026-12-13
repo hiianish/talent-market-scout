@@ -16,6 +16,9 @@ class IntakeResult(BaseModel):
     work_mode: Optional[Literal["remote", "hybrid", "on-site"]] = Field(
         description="Work mode, only if the user stated it"
     )
+    currency: Optional[str] = Field(
+        description="Three-letter code of the currency the user wants pay shown in, only if stated"
+    )
     details: Optional[str] = Field(description="Any other stated requirement worth keeping")
     is_clear: bool = Field(description="True when role and location are specific enough to search")
     questions: list[str] = Field(

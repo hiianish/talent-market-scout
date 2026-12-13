@@ -1,7 +1,9 @@
 import hashlib
 import html
 import re
+from datetime import date
 
+from src.config import DEFAULT_MAX_AGE_DAYS, MAX_AGE_LIMIT_DAYS
 from src.schemas.posting import Posting
 
 TAG_PATTERN = re.compile(r"<[^>]+>")
@@ -87,3 +89,19 @@ def unique_in_order(items):
             seen.add(key)
             result.append(cleaned)
     return result
+
+
+def clamp_age_days(value):
+    try:
+        days = int(value)
+    except (TypeError, ValueError):
+        return DEFAULT_MAX_AGE_DAYS
+    return max(1, min(days, MAX_AGE_LIMIT_DAYS))
+
+
+def is_recent(posting, max_age_days, today=None):
+    try:
+        updated = date.fromisoformat(posting["updated"])
+    except (TypeError, ValueError):
+        return True
+    return ((today or date.today()) - updated).days <= max_age_days

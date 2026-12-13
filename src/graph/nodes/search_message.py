@@ -20,6 +20,8 @@ def build_search_message(plan, retry_number=0):
         header,
         f"Title variants: {'; '.join(plan.title_variants)}",
         f"Location: {plan.location}",
+        f"Date range: postings last updated within {plan.max_age_days} days are kept; "
+        "older ones are dropped automatically.",
         f"Target: at least {TARGET_POSTINGS} unique relevant postings "
         f"(the minimum useful is {MIN_RELEVANT_POSTINGS}).",
         f"Page size: {JOOBLE_PAGE_SIZE}.",

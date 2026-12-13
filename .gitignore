@@ -9,4 +9,5 @@ __pycache__/
 fixtures/raw/
 results/
 *.log
+.deepeval/
 Joveo_Talent_Agent_Assessment.pdf

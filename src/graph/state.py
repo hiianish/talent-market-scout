@@ -36,6 +36,8 @@ class ScoutState(TypedDict, total=False):
     round_requests: int
     broaden_retries: int
     api_blocked: bool
+    skipped_old: int
+    skipped_ids: list[str]
     fetched_count: int
     relevant_count: int
     stats: MarketStats

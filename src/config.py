@@ -5,6 +5,15 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
+
+
+def _env_int(name, default):
+    try:
+        return int(os.getenv(name, str(default)))
+    except ValueError:
+        return default
+
 
 SUPPORTED_COUNTRY = "India"
 
@@ -27,6 +36,11 @@ MAX_TOTAL_VARIANTS = 10
 MAX_PLAN_EDIT_ATTEMPTS = 2
 MAX_VARIANT_CHARS = 80
 MAX_LOCATION_CHARS = 60
+MAX_AGE_LIMIT_DAYS = 3650
+DEFAULT_MAX_AGE_DAYS = max(
+    1, min(_env_int("MAX_POSTING_AGE_DAYS", 60), MAX_AGE_LIMIT_DAYS)
+)
+DISPLAY_CURRENCY = "INR"
 RECURSION_LIMIT = 80
 
 CONFIDENCE_HIGH_MIN_POSTINGS = 50

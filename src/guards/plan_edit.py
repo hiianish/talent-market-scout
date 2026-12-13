@@ -1,7 +1,7 @@
 import re
 
 from src.analysis.postings import unique_in_order
-from src.config import MAX_LOCATION_CHARS, MAX_PLAN_VARIANTS, MAX_VARIANT_CHARS
+from src.config import MAX_AGE_LIMIT_DAYS, MAX_LOCATION_CHARS, MAX_PLAN_VARIANTS, MAX_VARIANT_CHARS
 from src.schemas.search_plan import SearchPlan
 
 CONTROL_PATTERN = re.compile(r"[\x00-\x1f\x7f]")
@@ -39,6 +39,16 @@ def parse_location(value):
     return location
 
 
+def parse_age_days(value):
+    try:
+        days = int(str(value).strip())
+    except ValueError:
+        raise PlanEditError("The date range must be a whole number of days")
+    if not 1 <= days <= MAX_AGE_LIMIT_DAYS:
+        raise PlanEditError(f"The date range must be 1 to {MAX_AGE_LIMIT_DAYS} days")
+    return days
+
+
 def apply_plan_edit(plan, decision):
     if not isinstance(decision, dict):
         raise PlanEditError("The reply was not understood. Approve the plan or send an edit.")
@@ -49,13 +59,22 @@ def apply_plan_edit(plan, decision):
         raise PlanEditError("The action must be approve or edit")
     raw_variants = decision.get("title_variants")
     raw_location = decision.get("location")
+    raw_days = decision.get("max_age_days")
     variants = parse_variants(raw_variants) if raw_variants is not None else list(plan.title_variants)
     location = parse_location(raw_location) if raw_location is not None else plan.location
-    edited = SearchPlan(title_variants=variants, location=location, rationale="Edited by the user.")
+    days = parse_age_days(raw_days) if raw_days is not None else plan.max_age_days
+    edited = SearchPlan(
+        title_variants=variants,
+        location=location,
+        max_age_days=days,
+        rationale="Edited by the user.",
+    )
     changes = []
     if variants != list(plan.title_variants):
         changes.append(f"titles: {', '.join(variants)}")
     if location != plan.location:
         changes.append(f"location: {location}")
+    if days != plan.max_age_days:
+        changes.append(f"date range: last {days} days")
     summary = "; ".join(changes) if changes else "no changes"
     return edited, f"Search plan edited by the user ({summary})"

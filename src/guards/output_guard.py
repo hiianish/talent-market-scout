@@ -33,14 +33,15 @@ def allowed_numbers(facts_json):
 
 
 def build_guard():
-    disable_guardrails_telemetry()
-    return Guard().use(
+    guard = Guard().use(
         NoContactDetails(on_fail=OnFailAction.NOOP),
         NoSecretsOrPromptLeak(on_fail=OnFailAction.NOOP),
         NumbersTraceable(on_fail=OnFailAction.NOOP),
         GroundedInFacts(on_fail=OnFailAction.NOOP),
         on="output",
     )
+    disable_guardrails_telemetry(guard)
+    return guard
 
 
 def run_output_guard(draft, facts, judge=None):

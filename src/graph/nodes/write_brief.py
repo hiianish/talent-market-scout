@@ -40,6 +40,7 @@ def make_write_brief_node(llm, guard_judge=None):
             "seniority": intake.seniority,
             "title_variants": state.get("variants_used", []),
             "broaden_retries": state.get("broaden_retries", 0),
+            "max_age_days": state["plan"].max_age_days,
             "assumptions": intake.assumptions,
             "stats": state["stats"],
             "salary": state.get("salary"),

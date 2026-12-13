@@ -1,4 +1,4 @@
-from src.config import MIN_RELEVANT_POSTINGS
+from src.config import DISPLAY_CURRENCY, MIN_RELEVANT_POSTINGS
 
 PLAN_NOTE_PREFIXES = ("Search plan edited by the user", "The plan edit was rejected")
 
@@ -9,6 +9,18 @@ def user_notes(state, searched=None, summary_replaced=False):
     salary = state.get("salary")
     run_notes = state.get("run_notes", [])
     notes = [note for note in run_notes if note.startswith(PLAN_NOTE_PREFIXES)]
+    plan = state.get("plan")
+    currency = (intake.currency or "").strip().upper() if intake else ""
+    if currency and currency != DISPLAY_CURRENCY:
+        notes.append(
+            f"You asked for pay in {currency}, but pay is shown in Indian rupees "
+            f"({DISPLAY_CURRENCY}) because we do not convert currencies."
+        )
+    if plan:
+        line = f"Listings last updated more than {plan.max_age_days} days ago are left out."
+        if state.get("skipped_old", 0):
+            line += f" {state['skipped_old']} were left out in this search."
+        notes.append(line)
     if state.get("broaden_retries", 0):
         notes.append("Too few matching jobs were found at first, so the search was widened.")
     if intake and searched and searched != intake.location:

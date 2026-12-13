@@ -16,6 +16,7 @@ def intake(**overrides):
         "country": "India",
         "seniority": None,
         "work_mode": None,
+        "currency": None,
         "details": None,
         "is_clear": True,
         "questions": [],
@@ -26,8 +27,13 @@ def intake(**overrides):
     return IntakeResult(**values)
 
 
-def search_plan(location="Bangalore"):
-    return SearchPlan(title_variants=["Data Analyst"], location=location, rationale="test")
+def search_plan(location="Bangalore", max_age_days=60):
+    return SearchPlan(
+        title_variants=["Data Analyst"],
+        location=location,
+        max_age_days=max_age_days,
+        rationale="test",
+    )
 
 
 def jobs(count, start=0):
