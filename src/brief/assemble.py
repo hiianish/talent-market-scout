@@ -1,5 +1,5 @@
 from src.analysis.stats import build_insights
-from src.config import MIN_RELEVANT_POSTINGS
+from src.brief.notes import user_notes
 from src.schemas.brief import MarketBrief, QuestionAnswer, Recommendations, RunNotes
 
 
@@ -11,7 +11,7 @@ def searched_location(state):
     return requested
 
 
-def assemble_brief(state, draft):
+def assemble_brief(state, draft, summary_replaced=False):
     intake = state["intake"]
     stats = state["stats"]
     salary = state.get("salary")
@@ -22,35 +22,9 @@ def assemble_brief(state, draft):
     ]
     location = intake.location or ""
     searched = searched_location(state)
-    notes = list(state.get("run_notes", []))
+    notes = user_notes(state, searched, summary_replaced)
     if searched != location:
-        notes.append(
-            f"The search was widened from {location} to {searched}, "
-            "so the figures include postings from the wider area."
-        )
         location = f"{location} (search widened to {searched})"
-    if stats["relevant_postings"] < MIN_RELEVANT_POSTINGS:
-        notes.append(
-            f"Only {stats['relevant_postings']} relevant postings were found "
-            f"(minimum wanted: {MIN_RELEVANT_POSTINGS}) after "
-            f"{state.get('broaden_retries', 0)} broadening retries."
-        )
-    if salary and salary["stated"]:
-        notes.append(
-            f"Pay: {salary['stated']} postings stated pay, {salary['used']} were used. Excluded: "
-            f"{salary['other_currency']} non-rupee, {salary['unreadable']} unreadable, "
-            f"{salary['implausible']} implausible."
-        )
-    if salary and salary["converted"]:
-        notes.append(
-            f"Salaries converted to yearly pay: {salary['converted']} "
-            "(12 months, 52 weeks, 260 days or 2080 hours)."
-        )
-    if salary and salary["assumed_period"]:
-        notes.append(
-            f"Salaries with no pay period, assumed from the amount: {salary['assumed_period']}."
-        )
-    notes.append("Skill counts come from short listing snippets, not full job descriptions.")
     return MarketBrief(
         role=intake.role or "",
         location=location,

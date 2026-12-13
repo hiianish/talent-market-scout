@@ -53,7 +53,6 @@ aside small{margin-top:auto}
 <aside>
   <b>This search</b>
   <div id="steps"></div>
-  <p class="mute" id="used"></p>
   <button id="reset" type="button">Start a new search</button>
   <small>Figures come from Jooble job listings. Listing snippets are short, so treat skill counts as a guide.</small>
 </aside>
@@ -87,7 +86,6 @@ function home() {
     button.onclick = () => start(text);
     log.append(button);
   });
-  document.getElementById("used").textContent = "";
   input.value = "";
   lock(false);
   setStep(0);
@@ -210,7 +208,7 @@ function showBrief(data) {
     `Salary: ${advice.salary_band || "Not enough data"}`,
     `Skills: ${advice.top_skills.join(", ") || "Not enough data"}`]);
   list("Insights", brief.insights.map(i => `${i.statement} ${i.confidence} confidence, ${i.postings_count} postings.`));
-  list("Run notes", brief.run_notes.notes);
+  list("Good to know", [...brief.run_notes.assumptions, ...brief.run_notes.notes]);
   const row = add(el("div", "", "row"));
   [["Download Markdown", "brief.md", data.markdown, "text/markdown"],
    ["Download JSON", "brief.json", JSON.stringify(brief, null, 2), "application/json"]].forEach(([label, ...file]) => {
@@ -225,10 +223,9 @@ function show(data) {
   threadId = data.thread_id;
   if (data.kind === "clarify") return askQuestions(data);
   if (data.kind === "approve_plan") return askPlan(data);
-  document.getElementById("used").textContent = `Jooble requests used: ${data.requests_used}`;
   if (!data.brief) {
     add(el("p", data.message));
-    list("Run notes", data.notes);
+    list("Good to know", data.notes);
     return;
   }
   setStep(3);

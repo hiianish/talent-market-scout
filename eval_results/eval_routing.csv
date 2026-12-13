@@ -1,0 +1,10 @@
+case,check,passed,score,reason
+"Data Analyst, Bangalore",route,True,,"expected approve_plan, got approve_plan"
+"Engineer, Karnataka",route,True,,"expected clarify, got clarify"
+Analyst,route,True,,"expected clarify, got clarify"
+write me a poem,route,True,,"expected rejected, got rejected"
+"Engineer, Texas",route,True,,"expected unsupported, got unsupported"
+"Data Analyst, London",route,True,,"expected unsupported, got unsupported"
+data analyst benglore,route,True,,"expected approve_plan, got approve_plan"
+"Quantum Computing Engineer, Mysore",route,True,,"expected approve_plan, got approve_plan"
+"Quantum Computing Engineer, Mysore",broaden limit,True,,"broadened 2 times, ended as no_postings"

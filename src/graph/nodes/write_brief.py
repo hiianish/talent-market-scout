@@ -8,10 +8,7 @@ from src.guards.output_guard import run_output_guard
 from src.prompts.brief_prompt import BRIEF_SYSTEM_PROMPT
 from src.schemas.brief import BriefDraft
 
-FALLBACK_REASON = (
-    "The written explanation failed the output checks and was replaced; "
-    "the outlook rests on demand signals from postings only."
-)
+FALLBACK_REASON = "This rating is based on demand in the job listings only."
 
 
 def fallback_draft(draft, state):
@@ -63,6 +60,7 @@ def make_write_brief_node(llm, guard_judge=None):
             feedback = f"The previous draft failed these checks: {problems}. Write it again and fix them."
             draft = structured.invoke(messages + [HumanMessage(content=feedback)])
             result = run_output_guard(draft, facts, guard_judge)
+        summary_replaced = not result.passed
         if result.passed:
             notes.append("Output guard passed" + (" after a redraft" if redrafts else ""))
         else:
@@ -72,7 +70,7 @@ def make_write_brief_node(llm, guard_judge=None):
             )
             draft = fallback_draft(draft, state)
         run_notes = [*state.get("run_notes", []), *notes]
-        brief = assemble_brief({**state, "run_notes": run_notes}, draft)
+        brief = assemble_brief({**state, "run_notes": run_notes}, draft, summary_replaced)
         return {
             "brief": brief,
             "status": "complete",

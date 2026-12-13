@@ -1,0 +1,8 @@
+case,check,passed,score,reason
+"Data Analyst, Bangalore",TaskCompletionMetric,True,0.9,"The system successfully provided a comprehensive talent market brief with relevant job postings, insights on employer counts, salary ranges, and required skills, closely aligning with the task of building a job market brief for a Data Analyst in Bangalore."
+"Data Analyst, Bangalore",ToolCorrectnessMetric,True,1.0,"[
+	 Tool Calling Reason: All expected tools ['search_jobs'] were called (order not considered).
+	 Tool Selection Reason: No available tools were provided to assess tool selection criteria
+]
+"
+"Data Analyst, Bangalore",ArgumentCorrectnessMetric,True,1.0,The score is 1.00 because all aspects of the input were addressed correctly without any incorrect tool calls.

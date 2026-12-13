@@ -9,6 +9,7 @@ from src.config import MAX_PARALLEL_BATCHES, RECURSION_LIMIT, ROOT
 from src.graph.builder import build_graph
 from src.guards.grounding_judge import build_grounding_judge
 from src.llm import get_resilient_model
+from src.tracing import Tracer
 
 RESULTS_DIR = ROOT / "results"
 
@@ -54,7 +55,8 @@ def main():
         "max_concurrency": MAX_PARALLEL_BATCHES,
     }
     request = input("Hiring request: ").strip()
-    result = graph.invoke({"raw_request": request}, config)
+    tracer = Tracer()
+    result = tracer.invoke(graph, {"raw_request": request}, config)
     while "__interrupt__" in result:
         payload = result["__interrupt__"][0].value
         if payload["type"] == "approve_plan":
@@ -62,7 +64,7 @@ def main():
         else:
             print(f"\nThe agent needs a few details (round {payload['round']}):")
             resume = ask_questions(payload["questions"])
-        result = graph.invoke(Command(resume=resume), config)
+        result = tracer.invoke(graph, Command(resume=resume), config)
     print(f"\nstatus: {result['status']}")
     print(f"message: {result['message']}")
     if "brief" in result:

@@ -9,11 +9,13 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from src.api.limits import LimitReached, RunLimits
+from src.brief.notes import user_notes
 from src.brief.render import render_markdown
 from src.config import MAX_PARALLEL_BATCHES, RECURSION_LIMIT, ROOT
 from src.graph.builder import build_graph
 from src.guards.grounding_judge import build_grounding_judge
 from src.llm import get_resilient_model
+from src.tracing import Tracer
 
 logger = logging.getLogger(__name__)
 PAGE = ROOT / "static" / "index.html"
@@ -64,7 +66,7 @@ def present(thread_id, result):
         "message": result["message"],
         "brief": brief.model_dump() if brief else None,
         "markdown": render_markdown(brief) if brief else None,
-        "notes": result.get("run_notes", []),
+        "notes": [] if brief else user_notes(result),
         "requests_used": result.get("requests_used", 0),
     }
 
@@ -73,6 +75,7 @@ def create_app(graph=None, limits=None):
     app = FastAPI(title="Talent Market Scout")
     limits = limits or RunLimits()
     holder = {"graph": graph}
+    tracer = Tracer() if graph is None else None
     build_lock = threading.Lock()
     busy_lock = threading.Lock()
     busy = set()
@@ -85,7 +88,11 @@ def create_app(graph=None, limits=None):
 
     def run(thread_id, value):
         try:
-            result = get_graph().invoke(value, thread_config(thread_id))
+            config = thread_config(thread_id)
+            if tracer:
+                result = tracer.invoke(get_graph(), value, config)
+            else:
+                result = get_graph().invoke(value, config)
         except Exception as error:
             logger.exception("Run failed")
             raise HTTPException(502, "The search failed partway. Start a new search.") from error
