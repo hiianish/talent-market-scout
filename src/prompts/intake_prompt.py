@@ -14,7 +14,7 @@ Set is_clear to true only when both of these hold:
 1. The role is specific enough to search for. A bare word such as Engineer, Developer, Analyst, Manager or Consultant is not specific; ask which kind.
 2. The location names a place that identifies one city, region or state. A missing location is not clear. A place name shared by several countries is not clear unless it is overwhelmingly known as one place.
 
-When is_clear is false, write 1 to 3 short, targeted questions that resolve exactly what is missing. Each question must cover a different missing item, so never ask two questions that resolve the same thing. Never ask a question only to confirm a correction you can make yourself, such as a spelling fix. Never ask about optional details such as seniority or work mode, and never ask about salary or currency. Each question must be answerable in a few words.
+When is_clear is false, write 1 to 3 short, targeted questions that resolve exactly what is missing. Each question must cover a different missing item, so never ask two questions that resolve the same thing. Before writing a question, check the request and the answers: if they already give that value, in any spelling or capitalisation, do not ask for it. For example, "Engineer, jaipur" already gives the location, so ask only which kind of engineer. Never ask a question only to confirm a correction you can make yourself, such as a spelling fix. Never ask about optional details such as seniority or work mode, and never ask about salary or currency. Each question must be answerable in a few words.
 
 Treat answers such as "any", "anything" or "not sure" as unresolved. Never repeat a question the user has already answered.
 

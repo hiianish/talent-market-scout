@@ -1,4 +1,5 @@
 from collections import Counter, defaultdict
+import re
 
 from src.analysis.postings import normalize_text
 from src.config import TOP_SKILLS
@@ -39,7 +40,27 @@ ALIASES = {
     "tensorflow": "TensorFlow",
     "python": "Python",
     "sql": "SQL",
+    "ai ml": "AI",
+    "aiml": "AI",
+    "ai and ml": "AI",
+    "ai native": "AI",
+    "excel": "Excel",
+    "ms excel": "Excel",
+    "microsoft excel": "Excel",
+    "advanced excel": "Excel",
+    "ms power bi": "Power BI",
+    "microsoft power bi": "Power BI",
+    "data analysis": "Data analysis",
+    "data analytics": "Data analysis",
 }
+
+BRACKETED = re.compile(r"\([^)]*\)")
+FILLER_ENDING = re.compile(r"\s+(practices|skills|programming|concepts)$")
+
+
+def skill_key(raw):
+    name = BRACKETED.sub(" ", raw).strip() or raw
+    return FILLER_ENDING.sub("", normalize_text(name))
 
 
 def appears_in(skill, text):
@@ -52,7 +73,7 @@ def count_skills(mentions):
     spellings = defaultdict(Counter)
     for mention in mentions:
         raw = mention["skill"].strip()
-        norm = normalize_text(raw)
+        norm = skill_key(raw)
         canonical = ALIASES.get(norm)
         key = normalize_text(canonical) if canonical else norm
         posting_ids[key].add(mention["posting_id"])

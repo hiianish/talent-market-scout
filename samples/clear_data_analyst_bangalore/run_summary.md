@@ -11,4 +11,4 @@ None. The request was clear, so the agent did not pause to ask anything.
 - Titles: Data Analyst, Business Analyst, Reporting Analyst, MIS Analyst, Data Reporting Analyst
 - Location: Bengaluru
 - Only jobs updated in the last 60 days
-- Why: Use common Indian job-market titles that map to data analysis and reporting roles, centered on Bengaluru and posts updated within the last 60 days.
+- Why: Use common Indian job titles that cover data analysis, reporting, and MIS-focused analyst roles in Bengaluru, with a 60-day posting window.
